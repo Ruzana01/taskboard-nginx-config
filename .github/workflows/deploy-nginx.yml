@@ -1,0 +1,30 @@
+name: Deploy Nginx Configuration
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'nginx/taskboard.conf'
+      - '.github/workflows/deploy-nginx.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, taskboard-nginx]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Stage configuration file
+        run: |
+          install -m 0644 nginx/taskboard.conf /tmp/taskboard.conf.candidate
+
+      - name: Deploy configuration
+        run: |
+          sudo /usr/local/sbin/deploy-taskboard-nginx
+
+      - name: Verify Nginx endpoint
+        run: |
+          curl -fsS -I http://127.0.0.1/nginx-status
